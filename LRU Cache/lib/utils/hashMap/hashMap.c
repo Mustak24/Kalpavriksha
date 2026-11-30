@@ -6,7 +6,8 @@
 
 
 static int getHashOf(int key, int capacity) {
-    return key % capacity;
+    int hash = key % capacity;
+    return hash < 0 ? hash + capacity : hash;
 }
 
 static HashNode* createHashNode(int key, void* value, int dataTypeSize) {
@@ -29,32 +30,31 @@ static HashNode* createHashNode(int key, void* value, int dataTypeSize) {
 }
 
 static bool putInHashMap(HashMap* map, int key, void* value) {
+    if(map == NULL || value == NULL) return false;
+
     int hash = getHashOf(key, map->hashBucketsCount);
-    
     HashNode* hashNode = map->buckets[hash];
-    if(hashNode == NULL) {
-        HashNode* newNode = createHashNode(key, value, map->dataTypeSize);
-        if(newNode == NULL) return false;
 
-        map->buckets[hash] = newNode;
-        return true;
-    }
-
-    while(hashNode->next != NULL) {
+    while(hashNode != NULL) {
         if(hashNode->key == key) {
             memcpy(hashNode->value, value, map->dataTypeSize);
             return true;
         }
+        hashNode = hashNode->next;
     }
-    
+
     HashNode* newNode = createHashNode(key, value, map->dataTypeSize);
     if(newNode == NULL) return false;
 
-    hashNode->next = newNode;
+    newNode->next = map->buckets[hash];
+    map->buckets[hash] = newNode;
+    map->length += 1;
     return true;
 }
 
 static void* getFromHashMap(HashMap* map, int key) {
+    if(map == NULL) return NULL;
+
     int hash = getHashOf(key, map->hashBucketsCount);
 
     HashNode* hashNode = map->buckets[hash];
@@ -70,6 +70,8 @@ static void* getFromHashMap(HashMap* map, int key) {
 }
 
 static bool removeFromHashMap(HashMap* map, int key) {
+    if(map == NULL) return false;
+
     int hash = getHashOf(key, map->hashBucketsCount);
 
     HashNode* hashNode = map->buckets[hash];
@@ -85,6 +87,7 @@ static bool removeFromHashMap(HashMap* map, int key) {
 
             free(hashNode->value);
             free(hashNode);
+            map->length -= 1;
             return true;
         }
 
@@ -98,6 +101,8 @@ static bool removeFromHashMap(HashMap* map, int key) {
 
 
 static HashMap* createHashMap(const int hashBucketsCount, const int dataTypeSize) {
+    if(hashBucketsCount <= 0 || dataTypeSize <= 0) return NULL;
+
     HashMap* hashMap = (HashMap*)malloc(sizeof(HashMap));
     if(hashMap == NULL) return NULL;
 
@@ -124,6 +129,16 @@ static HashMap* createHashMap(const int hashBucketsCount, const int dataTypeSize
 
 static void destroyHashMap(HashMap** map) {
     if(map == NULL || *map == NULL) return;
+
+    for(int i = 0; i < (*map)->hashBucketsCount; i++) {
+        HashNode* currentNode = (*map)->buckets[i];
+        while(currentNode != NULL) {
+            HashNode* nextNode = currentNode->next;
+            free(currentNode->value);
+            free(currentNode);
+            currentNode = nextNode;
+        }
+    }
 
     free((*map)->buckets);
     free(*map);

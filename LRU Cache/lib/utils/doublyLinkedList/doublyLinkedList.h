@@ -24,6 +24,7 @@ typedef struct {
 
     bool (*insert)(DoublyLinkedList* list, int position, void* data);
     bool (*remove)(DoublyLinkedList* list, DoublyLinkedListNode* node);
+    bool (*moveToTail)(DoublyLinkedList* list, DoublyLinkedListNode* node);
     DoublyLinkedListNode* (*get)(DoublyLinkedList* list, int index);
 } DoublyLinkedListNameSpace;
 

@@ -1,3 +1,6 @@
+#include <ctype.h>
+#include <errno.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -37,6 +40,9 @@ char* readLine(size_t* resultLineLength) {
         char inputBuffer[INPUT_BUFFER_SIZE];
         if(fgets(inputBuffer, INPUT_BUFFER_SIZE, stdin) == NULL) {
             if(lineLength > 0) {
+                if(resultLineLength != NULL) {
+                    *resultLineLength = lineLength;
+                }
                 return line;
             }
             free(line);
@@ -53,39 +59,49 @@ char* readLine(size_t* resultLineLength) {
         if(inputBufferLength > 0 && inputBuffer[inputBufferLength - 1] == '\n') {
             inputBuffer[inputBufferLength - 1] = '\0';
             inputBufferLength--;
+            if(inputBufferLength > 0 && inputBuffer[inputBufferLength - 1] == '\r') {
+                inputBuffer[inputBufferLength - 1] = '\0';
+                inputBufferLength--;
+            }
         }
-       
-        lineLength += inputBufferLength;
 
-        char* temp = malloc((lineLength + 1) * sizeof(char));
+        char* temp = (char*)realloc(line, (lineLength + inputBufferLength + 1) * sizeof(char));
         if(temp == NULL) {
             free(line);
             return NULL;
         }
 
-        snprintf(temp, (lineLength + 1), "%s%s", line, inputBuffer);
-        free(line);
-
         line = temp;
+        memcpy(line + lineLength, inputBuffer, inputBufferLength + 1);
+        lineLength += inputBufferLength;
     }
 
-    *resultLineLength = lineLength;
+    if(resultLineLength != NULL) {
+        *resultLineLength = lineLength;
+    }
     return line;
 }
 
 
 bool parseInteger(const char* str, int* result) {
-    if(str == NULL || result == NULL) return false;
+    if(str == NULL || result == NULL || str[0] == '\0') return false;
 
-    *result = 0;
-    while(*str != '\0') {
-        if(*str < '0' || *str > '9') {
-            return false;
-        }
-
-        *result = (*result * 10) + (*str - '0');
-        str++;
+    if(str[0] != '-' && str[0] != '+' && !isdigit((unsigned char)str[0])) {
+        return false;
     }
 
+    if((str[0] == '-' || str[0] == '+') && str[1] == '\0') {
+        return false;
+    }
+
+    errno = 0;
+    char* endPtr = NULL;
+    long parsed = strtol(str, &endPtr, 10);
+
+    if(errno == ERANGE || *endPtr != '\0' || parsed < INT_MIN || parsed > INT_MAX) {
+        return false;
+    }
+
+    *result = (int)parsed;
     return true;
 }

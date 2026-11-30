@@ -16,4 +16,4 @@ gcc -Wall -Wextra \
     lib/utils/hashMap/hashMap.c \
     -o lruCache && ./lruCache
     
-rm ./lruCache
+rm -f ./lruCache

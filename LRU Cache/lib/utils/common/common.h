@@ -1,6 +1,9 @@
 #ifndef COMMON_UTILS_H
 #define COMMON_UTILS_H
 
+#include <stdbool.h>
+#include <stddef.h>
+
 #define INPUT_BUFFER_SIZE 1024
 
 #define STRINGIFY_IMPL(value) #value

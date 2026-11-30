@@ -36,6 +36,8 @@ static void destroyDoublyLinkedListNode(DoublyLinkedListNode** node) {
 
 
 static DoublyLinkedList* createDoublyLinkedList(int datatypeSize) {
+    if(datatypeSize <= 0) return NULL;
+
     DoublyLinkedList* list = (DoublyLinkedList*)malloc(sizeof(DoublyLinkedList));
     if(list == NULL) return NULL;
 
@@ -70,10 +72,38 @@ static void destroyDoublyLinkedList(DoublyLinkedList** list) {
 }
 
 
+static bool unlinkDoublyLinkedListNode(DoublyLinkedList* list, DoublyLinkedListNode* node) {
+    if(list == NULL || node == NULL || list->length == 0) return false;
+    if(node->previous == NULL && node != list->head) return false;
+    if(node->next == NULL && node != list->tail) return false;
+
+    if(node->previous != NULL) {
+        node->previous->next = node->next;
+    } else {
+        list->head = node->next;
+    }
+
+    if(node->next != NULL) {
+        node->next->previous = node->previous;
+    } else {
+        list->tail = node->previous;
+    }
+
+    node->previous = NULL;
+    node->next = NULL;
+    list->length -= 1;
+    return true;
+}
+
+
 static bool insertIntoDoublyLinkedList(DoublyLinkedList* list, int insertIndex, void* data) {
     if(list == NULL || data == NULL) return false;
 
-    if(insertIndex < 0) return false;
+    if(insertIndex == -1) {
+        insertIndex = list->length;
+    }
+
+    if(insertIndex < 0 || insertIndex > list->length) return false;
 
     DoublyLinkedListNode* newNode = createDoublyLinkedListNode(data, list->datatypeSize);
     if(newNode == NULL) return false;
@@ -93,7 +123,7 @@ static bool insertIntoDoublyLinkedList(DoublyLinkedList* list, int insertIndex, 
         return true;
     }
     
-    if(insertIndex == list->length - 1) {
+    if(insertIndex == list->length) {
         newNode->previous = list->tail;
         list->tail->next = newNode;
         list->tail = newNode;
@@ -112,38 +142,34 @@ static bool insertIntoDoublyLinkedList(DoublyLinkedList* list, int insertIndex, 
     currentNode->previous->next = newNode;
     currentNode->previous = newNode;
 
-
     list->length += 1;
     return true;
 }
 
 
 static bool removeFromDoublyLinkedList(DoublyLinkedList* list, DoublyLinkedListNode* node) {
-    if(list == NULL || list->length == 0) return NULL;
+    if(!unlinkDoublyLinkedListNode(list, node)) return false;
 
-    if(node->previous == NULL) {
-        list->head = list->head->next;
-        list->length -= 1;
+    destroyDoublyLinkedListNode(&node);
+    return true;
+}
 
-        destroyDoublyLinkedListNode(&list->head->previous);
-        return true;
+
+static bool moveNodeToTail(DoublyLinkedList* list, DoublyLinkedListNode* node) {
+    if(list == NULL || node == NULL || list->length == 0) return false;
+    if(node == list->tail) return true;
+    if(!unlinkDoublyLinkedListNode(list, node)) return false;
+
+    if(list->length == 0) {
+        list->head = node;
+        list->tail = node;
+    } else {
+        node->previous = list->tail;
+        list->tail->next = node;
+        list->tail = node;
     }
 
-    if(node->next == NULL) {
-        list->tail = list->tail->previous;
-        list->length -= 1;
-
-        destroyDoublyLinkedListNode(&list->tail->next);
-        return true;
-    }
-
-    DoublyLinkedListNode** removeNode = &node->previous->next;
-    node->previous->next = node->next;
-    node->next->previous = node->previous;
-
-    list->length -= 1;
-
-    destroyDoublyLinkedListNode(removeNode);
+    list->length += 1;
     return true;
 }
 
@@ -171,5 +197,6 @@ const DoublyLinkedListNameSpace DoublyLinkedListAPI = {
     .destroy = destroyDoublyLinkedList,
     .insert = insertIntoDoublyLinkedList,
     .remove = removeFromDoublyLinkedList,
+    .moveToTail = moveNodeToTail,
     .get = getFromDoublyLinkedList
 };
