@@ -1,20 +1,13 @@
 #!/bin/bash
 
 gcc -Wall -Wextra \
-    -Ilib \
-    -Ilib/analyzer \
-    -Ilib/commands \
-    -Ilib/data \
-    -Ilib/utils \
-    -Ilib/utils/common \
-    -Ilib/utils/heap \
-    -Ilib/utils/sortedList \
+    -Iinclude \
     main.c \
-    lib/analyzer/analyzer.c \
-    lib/commands/commands.c \
-    lib/utils/common/common.c \
-    lib/utils/heap/heap.c \
-    lib/utils/sortedList/sortedList.c \
+    lib/analyzer.c \
+    lib/commands.c \
+    lib/common.c \
+    lib/heap.c \
+    lib/sortedList.c \
     -o iccAnalyzer && ./iccAnalyzer "$@"
 
 rm -f ./iccAnalyzer

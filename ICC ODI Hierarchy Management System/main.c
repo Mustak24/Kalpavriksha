@@ -10,7 +10,7 @@
 #define MAX_MENU_CHOICE 6
 
 
-static void printMenu(void) {
+static void printMenu() {
     printf("\n");
     printf("==============================================================================\n");
     printf("ICC ODI Player Performance Analyzer\n");
@@ -24,7 +24,7 @@ static void printMenu(void) {
     printf("==============================================================================\n");
 }
 
-int main(void) {
+int main() {
     ICCSystemContext* systemContext = initICCSystem();
     if(systemContext == NULL) {
         fprintf(stderr, "Failed to initialize ICC ODI System!\n");
